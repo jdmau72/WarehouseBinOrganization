@@ -124,45 +124,15 @@ Sub FormatRackSheet(productLine As String)
 End Sub
 
 
-' called whenever an item in the item list is updated
-' need to change to just update the item changed instead of ALL of them
-'Sub UpdateFormattedItemLists()
-'    numProductLines = Sheets("ItemLists").UsedRange.Columns.Count
-'    Set ItemListsWS = Sheets("ItemLists")
-'    Dim productLine As String
-'    Dim numProductsInLine As Integer
-'    For i = 1 To numProductLines
-'        ' get the product line name
-'        productLine = ItemListsWS.Cells(1, i).Value
-'        ' get the number of items in the product line
-'        numProductsInLine = GetLengthOfColumn(i, "ItemLists")
-'
-'        ' selects the starting cell of product line's sheet
-'        productColumnString = GetColumnLetter(i) & "2:" & GetColumnLetter(i) & numProductsInLine
-'        'MsgBox productColumnString
-'
-'        formulaString = "=REDUCE(" & Chr(34) & productLine & Chr(34) & ", ItemLists!" & productColumnString & ", LAMBDA(a,b, IF( OR(ROW(b)-1=1, MOD(ROW(b)-1, 10)=1), VSTACK(a,"""","""","""","""","""",b), VSTACK(a,b))))"
-'        'MsgBox formulaString
-'
-'        temp = GetColumnLetter(i) & "1"
-'        'Sheets("ItemLists").Range("A2").Formula2 = "=0"
-'        Sheets("ItemLists_Formatted").Range(temp).Formula2 = formulaString
-'
-'        'MsgBox productLine & "length updated!"
-'    Next i
-'
-'End Sub
 
-Sub UpdateFormattedItemLists(col)
+Sub UpdateProductLine_Products(col)
     
     Dim productLine As String
     Dim numProductsInLine As Integer
-    
-    Set ItemListsWS = Sheets("ItemLists")
 
     ' get the product line name
-    'productLine = ItemListsWS.Cells(1, col).Value
-    productLine = Sheets("ItemLists_Formatted").Cells(1, col).Value
+    ' productLine = Sheets("ItemLists_Formatted").Cells(1, col).Value
+    productLine = Sheets("ItemLists").Cells(1, col).Value
     
     
     ' first check if the product line doesn't yet exist
@@ -177,11 +147,6 @@ Sub UpdateFormattedItemLists(col)
         ' IT DOESNT EXIST, can create it!
         Worksheets.Add.name = productLine
     End If
-    
-    
-    
-    
-    
     
     
 
@@ -222,7 +187,7 @@ Sub UpdateFormattedItemLists(col)
 
 End Sub
 
-Sub AddProductLine(productLine As String, col)
+Sub AddProductLine(col)
 
     ' first get the name of the product line from the user
     newProductLine = InputBox("Enter the new product line:", "Product Line")
@@ -245,17 +210,50 @@ Sub AddProductLine(productLine As String, col)
     ' set the formula in the formatted sheet
     ' WILL BE REDUNDANT ONCE UPDATE PRODUCT LINE IS DONE
     productColumnString = col & "2:" & col & "2"
+    productHeader = "ItemLists!" & col & "1"
     formulaString = "=REDUCE(" & Chr(34) & newProductLine & Chr(34) & ", ItemLists!" & productColumnString & ", LAMBDA(a,b, IF( OR(ROW(b)-1=1, MOD(ROW(b)-1, 10)=1), VSTACK(a,"""","""","""","""","""",b), VSTACK(a,b))))"
     Sheets("ItemLists_Formatted").Range(col & "1").Formula2 = formulaString
 
 End Sub
 
 
+Sub DeleteProductLine(col)
+    ' now get the productLine from the formula
+    f = Sheets("ItemLists_Formatted").Cells(1, col).Formula2
+    productLine = Split(f, """")(1)
+    
+    ' delete the productLine's rack sheet
+    Sheets(productLine).Delete
+    
+    ' delete the productLine's column in ItemLists_Formatted
+    Sheets("ItemLists_Formatted").Columns(col).Delete
+    
+    MsgBox productLine & " deleted (Column " & col & ")"
+    
+End Sub
+
 
 ' TODO ---------------------------------
-Sub UpdateProductLine()
-
-
+Sub UpdateProductLine_Name(col)
+    
+    
+    newName = Sheets("ItemLists").Cells(1, col).Value
+    oldName = Sheets("ItemLists_Formatted").Cells(1, col).Value
+    
+    'MsgBox "Updating the product name: " & oldName & " -> " & newName
+    
+    
+    
+    ' Check if worksheet already exists
+    On Error Resume Next
+    mySheetNameTest = Worksheets(newName).name
+    If Err.Number = 0 Then
+        ' IT DOES EXIST
+    Else
+        Err.Clear
+        ' IT DOESNT EXIST
+        Sheets(oldName).name = newName
+    End If
 
 End Sub
 
