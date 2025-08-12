@@ -20,13 +20,13 @@ Attribute OrganizeBins.VB_ProcData.VB_Invoke_Func = "j\n14"
     'initialize the rack sheet if it doesn't already exist
     ' Check if worksheet already exists
         On Error Resume Next
-        mySheetNameTest = Worksheets("Racks").Name
+        mySheetNameTest = Worksheets("Racks").name
         If Err.Number = 0 Then
             ' IT DOES EXIST
         Else
             Err.Clear
             ' IT DOESNT EXIST, can create it!
-            Worksheets.Add.Name = "Racks"
+            Worksheets.Add.name = "Racks"
             MsgBox "Initializing rack sheet..."
         End If
     
@@ -39,13 +39,13 @@ Attribute OrganizeBins.VB_ProcData.VB_Invoke_Func = "j\n14"
         
         ' Check if worksheet already exists
         On Error Resume Next
-        mySheetNameTest = Worksheets(productLine).Name
+        mySheetNameTest = Worksheets(productLine).name
         If Err.Number = 0 Then
             ' IT DOES EXIST
         Else
             Err.Clear
             ' IT DOESNT EXIST, can create it!
-            Worksheets.Add.Name = productLine
+            Worksheets.Add.name = productLine
         End If
         
         ' now for each product line, accesses that sheet, formatting it and updating the function
@@ -169,13 +169,13 @@ Sub UpdateFormattedItemLists(col)
     ' if not, create product sheet
     ' Check if worksheet already exists
     On Error Resume Next
-    mySheetNameTest = Worksheets(productLine).Name
+    mySheetNameTest = Worksheets(productLine).name
     If Err.Number = 0 Then
         ' IT DOES EXIST
     Else
         Err.Clear
         ' IT DOESNT EXIST, can create it!
-        Worksheets.Add.Name = productLine
+        Worksheets.Add.name = productLine
     End If
     
     
@@ -222,4 +222,58 @@ Sub UpdateFormattedItemLists(col)
 
 End Sub
 
+Sub AddProductLine(productLine As String, col)
 
+    ' first get the name of the product line from the user
+    newProductLine = InputBox("Enter the new product line:", "Product Line")
+    
+    ' create the sheet if it doesn't exist already
+    CreateNamedSheet (newProductLine)
+    
+    ' update sheet format
+    FormatRackSheet (newProductLine)
+
+    ' add the blank column to the formatted sheet in the same location
+    ' if col currently has a product line, add new column
+    If Not IsEmpty(Sheets("ItemLists_Formatted").Cells(1, col).Value) Then
+        Sheets("ItemLists_Formatted").Columns(col).Insert Shift:=xlToRight
+    End If
+
+    ' change the header in ItemLists, which will call the update product line function
+    Sheets("ItemLists").Cells(1, col).Value = newProductLine
+    
+    ' set the formula in the formatted sheet
+    ' WILL BE REDUNDANT ONCE UPDATE PRODUCT LINE IS DONE
+    productColumnString = col & "2:" & col & "2"
+    formulaString = "=REDUCE(" & Chr(34) & newProductLine & Chr(34) & ", ItemLists!" & productColumnString & ", LAMBDA(a,b, IF( OR(ROW(b)-1=1, MOD(ROW(b)-1, 10)=1), VSTACK(a,"""","""","""","""","""",b), VSTACK(a,b))))"
+    Sheets("ItemLists_Formatted").Range(col & "1").Formula2 = formulaString
+
+End Sub
+
+
+
+' TODO ---------------------------------
+Sub UpdateProductLine()
+
+
+
+End Sub
+
+
+
+' generic function for creating a new sheet and checking if it already exists
+' if it already exists, this won't do anything
+Sub CreateNamedSheet(name As String)
+
+    ' Check if worksheet already exists
+    On Error Resume Next
+    mySheetNameTest = Worksheets(name).name
+    If Err.Number = 0 Then
+        ' IT DOES EXIST
+    Else
+        Err.Clear
+        ' IT DOESNT EXIST, can create it!
+        Worksheets.Add.name = name
+    End If
+    
+End Sub
